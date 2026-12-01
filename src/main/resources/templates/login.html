@@ -1,34 +1,39 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head>
     <meta charset="UTF-8">
-    <title>Sign In - WishList</title>
+    <th:block th:replace="~{fragments :: pwaHead}"></th:block>
+    <title th:text="#{auth.login.title} + ' - ' + #{app.brand}">Sign In - WishList</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
 <div class="auth-container">
+    <div style="display: flex; justify-content: flex-end; margin-bottom: 0.75rem;">
+        <div th:replace="~{fragments :: langSwitcher}"></div>
+    </div>
     <div class="card">
-        <h1>Sign In</h1>
-        <p class="muted">Manage your wishlists and book gifts for friends.</p>
+        <h1 th:text="#{auth.login.title}">Sign In</h1>
+        <p class="muted" th:text="#{auth.login.subtitle}">Manage your wishlists and book gifts for friends.</p>
 
         <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
-        <div th:if="${param.error}" class="alert alert-error">Invalid username/email or password.</div>
-        <div th:if="${param.logout}" class="alert alert-success">You have been signed out.</div>
+        <div th:if="${param.error}" class="alert alert-error" th:text="#{auth.login.error}">Invalid username/email or password.</div>
+        <div th:if="${param.logout}" class="alert alert-success" th:text="#{auth.login.logout}">You have been signed out.</div>
 
         <form th:action="@{/login}" method="post">
             <div class="form-group">
-                <label for="username">Username or Email</label>
+                <label for="username" th:text="#{auth.login.username}">Username or Email</label>
                 <input id="username" name="username" type="text" required autofocus>
             </div>
             <div class="form-group">
-                <label for="password">Password</label>
+                <label for="password" th:text="#{auth.login.password}">Password</label>
                 <input id="password" name="password" type="password" required>
             </div>
-            <button type="submit" class="btn" style="width: 100%;">Sign In</button>
+            <button type="submit" class="btn" style="width: 100%;" th:text="#{auth.login.submit}">Sign In</button>
         </form>
 
         <p class="muted" style="margin-top: 1rem; text-align: center;">
-            Don't have an account? <a th:href="@{/register}">Create one</a>
+            <span th:text="#{auth.login.noAccount}">Don't have an account?</span>
+            <a th:href="@{/register}" th:text="#{auth.login.createOne}">Create one</a>
         </p>
     </div>
 </div>

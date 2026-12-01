@@ -1,31 +1,32 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head>
     <meta charset="UTF-8">
-    <title th:text="${friendUsername} + '\'s Wishlists - WishList'">Friend Wishlists</title>
+    <th:block th:replace="~{fragments :: pwaHead}"></th:block>
+    <title th:text="#{friendWishlists.heading(${friendUsername})} + ' - ' + #{app.brand}">Friend Wishlists</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body>
+<body class="has-bottom-nav">
 <div th:replace="~{fragments :: navbar}"></div>
 
 <div class="container">
     <div th:replace="~{fragments :: alerts}"></div>
 
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-        <h1 th:text="${friendUsername} + '\'s Wishlists'">Friend's Wishlists</h1>
-        <a class="btn btn-secondary btn-sm" th:href="@{/friends}">Back to Friends</a>
+    <div class="page-header">
+        <h1 th:text="#{friendWishlists.heading(${friendUsername})}">Friend's Wishlists</h1>
+        <a class="btn btn-secondary btn-sm" th:href="@{/friends}" th:text="#{friendWishlists.back}">Back to Friends</a>
     </div>
 
     <div th:if="${#lists.isEmpty(wishlists)}" class="card">
-        <p class="muted" th:text="${friendUsername} + ' hasn\'t created any wishlists yet.'"></p>
+        <p class="muted" th:text="#{friendWishlists.empty(${friendUsername})}"></p>
     </div>
 
     <div class="grid" th:if="${!#lists.isEmpty(wishlists)}">
         <div class="card" th:each="w : ${wishlists}">
             <h3 th:text="${w.title}">Wishlist Title</h3>
-            <p class="muted" th:text="${w.description != null ? w.description : 'No description'}"></p>
-            <p class="muted" th:text="${#lists.size(w.items)} + ' item(s)'"></p>
-            <a class="btn btn-sm" th:href="@{'/wishlists/' + ${w.id}}">View &amp; Book Items</a>
+            <p class="muted" th:text="${w.description != null ? w.description : #messages.msg('wishlists.noDescription')}"></p>
+            <p class="muted" th:text="#{wishlists.itemCount(${#lists.size(w.items)})}"></p>
+            <a class="btn btn-sm" th:href="@{'/wishlists/' + ${w.id}}" th:text="#{friendWishlists.viewAndBook}">View &amp; Book Items</a>
         </div>
     </div>
 </div>

@@ -2,18 +2,68 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 
-<nav th:fragment="navbar" class="navbar">
-    <a class="navbar-brand" th:href="@{/wishlists}">WishList</a>
-    <div class="navbar-links">
-        <a th:href="@{/wishlists}">My Wishlists</a>
-        <a th:href="@{/friends}">Friends</a>
-        <a th:href="@{/reservations}">My Reservations</a>
-        <span class="muted" th:text="${currentUser}">user</span>
-        <form th:action="@{/logout}" method="post" class="inline-form">
-            <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
-        </form>
-    </div>
-</nav>
+<th:block th:fragment="pwaHead">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#4f46e5">
+    <link rel="manifest" th:href="@{/manifest.json}">
+    <link rel="icon" type="image/svg+xml" th:href="@{/icon.svg}">
+</th:block>
+
+<div th:fragment="langSwitcher" class="lang-switcher" aria-label="Language">
+    <a th:href="@{''(lang='en')}" th:classappend="${#locale.language == 'en'} ? 'active' : ''">EN</a>
+    <a th:href="@{''(lang='ru')}" th:classappend="${#locale.language == 'ru'} ? 'active' : ''">RU</a>
+    <a th:href="@{''(lang='uk')}" th:classappend="${#locale.language == 'uk'} ? 'active' : ''">UA</a>
+</div>
+
+<th:block th:fragment="navbar">
+    <nav class="navbar">
+        <a class="navbar-brand" th:href="@{/wishlists}" th:text="#{app.brand}">WishList</a>
+        <div class="navbar-links">
+            <div class="navbar-nav-links">
+                <a th:href="@{/wishlists}" th:text="#{nav.wishlists}">My Wishlists</a>
+                <a th:href="@{/friends}" th:text="#{nav.friends}">Friends</a>
+                <a th:href="@{/reservations}" th:text="#{nav.reservations}">My Reservations</a>
+            </div>
+            <div class="navbar-right">
+                <div th:replace="~{fragments :: langSwitcher}"></div>
+                <span class="muted navbar-user" th:text="${currentUser}">user</span>
+                <form th:action="@{/logout}" method="post" class="inline-form">
+                    <button type="submit" class="btn btn-secondary btn-sm" th:text="#{nav.logout}">Logout</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+        <a th:href="@{/wishlists}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+                <rect x="9" y="3" width="6" height="4" rx="1"/>
+                <path d="M9 12h6M9 16h6"/>
+            </svg>
+            <span th:text="#{nav.wishlists}">My Wishlists</span>
+        </a>
+        <a th:href="@{/friends}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                <circle cx="9" cy="7" r="4"/>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+            </svg>
+            <span th:text="#{nav.friends}">Friends</span>
+        </a>
+        <a th:href="@{/reservations}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 12 20 22 4 22 4 12"/>
+                <rect x="2" y="7" width="20" height="5"/>
+                <line x1="12" y1="22" x2="12" y2="7"/>
+                <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/>
+                <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>
+            </svg>
+            <span th:text="#{nav.reservations}">My Reservations</span>
+        </a>
+    </nav>
+</th:block>
 
 <div th:fragment="alerts">
     <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>

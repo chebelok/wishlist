@@ -1,36 +1,41 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head>
     <meta charset="UTF-8">
-    <title>Register - WishList</title>
+    <th:block th:replace="~{fragments :: pwaHead}"></th:block>
+    <title th:text="#{auth.register.title} + ' - ' + #{app.brand}">Register - WishList</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
 <div class="auth-container">
+    <div style="display: flex; justify-content: flex-end; margin-bottom: 0.75rem;">
+        <div th:replace="~{fragments :: langSwitcher}"></div>
+    </div>
     <div class="card">
-        <h1>Create Account</h1>
-        <p class="muted">Join WishList to share wishlists with friends.</p>
+        <h1 th:text="#{auth.register.title}">Create Account</h1>
+        <p class="muted" th:text="#{auth.register.subtitle}">Join WishList to share wishlists with friends.</p>
 
         <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
 
         <form th:action="@{/register}" method="post">
             <div class="form-group">
-                <label for="username">Username</label>
+                <label for="username" th:text="#{auth.register.username}">Username</label>
                 <input id="username" name="username" type="text" minlength="3" maxlength="50" required autofocus>
             </div>
             <div class="form-group">
-                <label for="email">Email</label>
+                <label for="email" th:text="#{auth.register.email}">Email</label>
                 <input id="email" name="email" type="email" required>
             </div>
             <div class="form-group">
-                <label for="password">Password</label>
+                <label for="password" th:text="#{auth.register.password}">Password</label>
                 <input id="password" name="password" type="password" minlength="6" required>
             </div>
-            <button type="submit" class="btn" style="width: 100%;">Create Account</button>
+            <button type="submit" class="btn" style="width: 100%;" th:text="#{auth.register.submit}">Create Account</button>
         </form>
 
         <p class="muted" style="margin-top: 1rem; text-align: center;">
-            Already have an account? <a th:href="@{/login}">Sign in</a>
+            <span th:text="#{auth.register.hasAccount}">Already have an account?</span>
+            <a th:href="@{/login}" th:text="#{auth.register.signIn}">Sign in</a>
         </p>
     </div>
 </div>

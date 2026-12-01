@@ -9,6 +9,8 @@ import com.example.wishlist.service.ReservationService;
 import com.example.wishlist.service.UserService;
 import com.example.wishlist.service.WishlistService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -23,6 +25,11 @@ public class WebController {
     private final WishlistService wishlistService;
     private final FriendshipService friendshipService;
     private final ReservationService reservationService;
+    private final MessageSource messageSource;
+
+    private String msg(String code) {
+        return messageSource.getMessage(code, null, LocaleContextHolder.getLocale());
+    }
 
     @GetMapping("/")
     public String home() {
@@ -48,13 +55,13 @@ public class WebController {
     ) {
         try {
             if (username == null || username.trim().length() < 3) {
-                throw new IllegalArgumentException("Username must be at least 3 characters");
+                throw new IllegalArgumentException(msg("flash.usernameTooShort"));
             }
             if (password == null || password.length() < 6) {
-                throw new IllegalArgumentException("Password must be at least 6 characters");
+                throw new IllegalArgumentException(msg("flash.passwordTooShort"));
             }
             userService.register(new RegisterRequest(username, email, password));
-            redirectAttributes.addFlashAttribute("success", "Account created! Please sign in.");
+            redirectAttributes.addFlashAttribute("success", msg("flash.accountCreated"));
             return "redirect:/login";
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
@@ -78,7 +85,7 @@ public class WebController {
     ) {
         try {
             WishlistDTO created = wishlistService.createWishlist(auth.getName(), new WishlistRequest(title, description));
-            redirectAttributes.addFlashAttribute("success", "Wishlist created!");
+            redirectAttributes.addFlashAttribute("success", msg("flash.wishlistCreated"));
             return "redirect:/wishlists/" + created.id();
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
@@ -109,7 +116,7 @@ public class WebController {
     ) {
         try {
             wishlistService.updateWishlist(auth.getName(), wishlistId, new WishlistRequest(title, description));
-            redirectAttributes.addFlashAttribute("success", "Wishlist updated.");
+            redirectAttributes.addFlashAttribute("success", msg("flash.wishlistUpdated"));
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
         }
@@ -120,7 +127,7 @@ public class WebController {
     public String deleteWishlist(@PathVariable Long wishlistId, Authentication auth, RedirectAttributes redirectAttributes) {
         try {
             wishlistService.deleteWishlist(auth.getName(), wishlistId);
-            redirectAttributes.addFlashAttribute("success", "Wishlist deleted.");
+            redirectAttributes.addFlashAttribute("success", msg("flash.wishlistDeleted"));
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
         }
@@ -138,7 +145,7 @@ public class WebController {
     ) {
         try {
             wishlistService.addItem(auth.getName(), wishlistId, new WishlistItemRequest(name, url, description));
-            redirectAttributes.addFlashAttribute("success", "Item added!");
+            redirectAttributes.addFlashAttribute("success", msg("flash.itemAdded"));
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
         }
@@ -157,7 +164,7 @@ public class WebController {
     ) {
         try {
             wishlistService.updateItem(auth.getName(), wishlistId, itemId, new WishlistItemRequest(name, url, description));
-            redirectAttributes.addFlashAttribute("success", "Item updated.");
+            redirectAttributes.addFlashAttribute("success", msg("flash.itemUpdated"));
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
         }
@@ -173,7 +180,7 @@ public class WebController {
     ) {
         try {
             wishlistService.deleteItem(auth.getName(), wishlistId, itemId);
-            redirectAttributes.addFlashAttribute("success", "Item removed.");
+            redirectAttributes.addFlashAttribute("success", msg("flash.itemRemoved"));
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
         }
@@ -189,7 +196,7 @@ public class WebController {
     ) {
         try {
             reservationService.reserveItem(auth.getName(), itemId);
-            redirectAttributes.addFlashAttribute("success", "Gift reserved!");
+            redirectAttributes.addFlashAttribute("success", msg("flash.giftReserved"));
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
         }
@@ -206,7 +213,7 @@ public class WebController {
     ) {
         try {
             reservationService.cancelReservation(auth.getName(), itemId);
-            redirectAttributes.addFlashAttribute("success", "Reservation cancelled.");
+            redirectAttributes.addFlashAttribute("success", msg("flash.reservationCancelled"));
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
         }
@@ -233,7 +240,7 @@ public class WebController {
     ) {
         try {
             friendshipService.sendRequest(auth.getName(), usernameOrEmail);
-            redirectAttributes.addFlashAttribute("success", "Friend request sent!");
+            redirectAttributes.addFlashAttribute("success", msg("flash.friendRequestSent"));
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
         }
@@ -248,7 +255,7 @@ public class WebController {
     ) {
         try {
             friendshipService.acceptRequest(auth.getName(), friendshipId);
-            redirectAttributes.addFlashAttribute("success", "Friend request accepted!");
+            redirectAttributes.addFlashAttribute("success", msg("flash.friendRequestAccepted"));
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
         }
@@ -263,7 +270,7 @@ public class WebController {
     ) {
         try {
             friendshipService.removeOrDecline(auth.getName(), friendshipId);
-            redirectAttributes.addFlashAttribute("success", "Friendship updated.");
+            redirectAttributes.addFlashAttribute("success", msg("flash.friendshipUpdated"));
         } catch (RuntimeException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
         }

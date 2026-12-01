@@ -22,9 +22,18 @@ body {
     background: var(--bg);
     color: var(--text);
     line-height: 1.5;
+    -webkit-tap-highlight-color: transparent;
+}
+
+a {
+    color: var(--primary);
+    overflow-wrap: anywhere;
 }
 
 .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
     padding: 0.85rem 1.5rem;
@@ -39,6 +48,7 @@ body {
     font-size: 1.15rem;
     color: var(--primary);
     text-decoration: none;
+    white-space: nowrap;
 }
 
 .navbar-links {
@@ -47,14 +57,31 @@ body {
     gap: 1.25rem;
 }
 
-.navbar-links a {
+.navbar-nav-links {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.navbar-nav-links a {
     color: var(--text);
     text-decoration: none;
     font-weight: 500;
+    white-space: nowrap;
 }
 
-.navbar-links a:hover {
+.navbar-nav-links a:hover {
     color: var(--primary);
+}
+
+.navbar-right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.mobile-bottom-nav {
+    display: none;
 }
 
 .container {
@@ -82,6 +109,14 @@ body {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 1rem;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1rem;
 }
 
 h1, h2, h3 {
@@ -116,6 +151,7 @@ textarea {
     border-radius: 6px;
     font-size: 0.95rem;
     font-family: inherit;
+    background: #fff;
 }
 
 .form-row {
@@ -124,9 +160,24 @@ textarea {
     gap: 0.75rem;
 }
 
+.add-friend-form {
+    display: flex;
+    gap: 0.75rem;
+}
+
+.add-friend-form input {
+    flex: 1;
+}
+
+.add-friend-form .btn {
+    white-space: nowrap;
+}
+
 .btn {
-    display: inline-block;
-    padding: 0.5rem 1rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.55rem 1rem;
     border: none;
     border-radius: 6px;
     font-size: 0.9rem;
@@ -163,8 +214,8 @@ textarea {
 }
 
 .btn-sm {
-    padding: 0.35rem 0.7rem;
-    font-size: 0.82rem;
+    padding: 0.38rem 0.75rem;
+    font-size: 0.84rem;
 }
 
 .alert {
@@ -220,6 +271,11 @@ textarea {
     border-bottom: none;
 }
 
+.item-content {
+    flex: 1;
+    min-width: 0;
+}
+
 .actions {
     display: flex;
     gap: 0.5rem;
@@ -232,8 +288,182 @@ details summary {
     color: var(--primary);
     font-weight: 500;
     font-size: 0.88rem;
+    padding: 0.25rem 0;
 }
 
 .inline-form {
     display: inline;
+}
+
+.lang-switcher {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--bg);
+}
+
+.lang-switcher a {
+    padding: 0.28rem 0.52rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+    text-decoration: none;
+}
+
+.lang-switcher a:hover {
+    color: var(--primary);
+}
+
+.lang-switcher a.active {
+    background: var(--primary);
+    color: #fff;
+}
+
+/* Mobile adaptation */
+@media (max-width: 640px) {
+    body.has-bottom-nav {
+        padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .navbar {
+        padding: 0.7rem 0.9rem;
+    }
+
+    .navbar-nav-links,
+    .navbar-user {
+        display: none;
+    }
+
+    .mobile-bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 30;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        padding: 0.4rem 0.25rem calc(0.4rem + env(safe-area-inset-bottom, 0px));
+        box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .mobile-bottom-nav a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.15rem;
+        padding: 0.35rem 0.25rem;
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 0.72rem;
+        font-weight: 600;
+        min-height: 44px;
+    }
+
+    .mobile-bottom-nav a:hover,
+    .mobile-bottom-nav a:focus {
+        color: var(--primary);
+    }
+
+    .mobile-bottom-nav svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .container {
+        margin: 1rem auto;
+        padding: 0 0.75rem;
+    }
+
+    .auth-container {
+        margin: 1.5rem auto;
+        padding: 0 0.75rem;
+    }
+
+    .card {
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    h1 {
+        font-size: 1.4rem;
+    }
+
+    h2 {
+        font-size: 1.15rem;
+    }
+
+    .grid,
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .add-friend-form {
+        flex-direction: column;
+    }
+
+    .add-friend-form .btn {
+        width: 100%;
+    }
+
+    .page-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.5rem;
+    }
+
+    .item-row {
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+
+    .item-row .actions {
+        width: 100%;
+    }
+
+    .item-row .actions .btn,
+    .item-row .actions .inline-form {
+        flex: 1;
+    }
+
+    .item-row .actions .inline-form .btn {
+        width: 100%;
+    }
+
+    /* Prevent iOS Safari zoom on input focus */
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="number"],
+    input[type="url"],
+    textarea {
+        font-size: 16px;
+        padding: 0.65rem 0.75rem;
+    }
+
+    .btn {
+        min-height: 44px;
+        font-size: 0.95rem;
+    }
+
+    .btn-sm {
+        min-height: 40px;
+        padding: 0.45rem 0.85rem;
+        font-size: 0.88rem;
+    }
+
+    .navbar .btn-sm {
+        min-height: 34px;
+        padding: 0.3rem 0.65rem;
+        font-size: 0.82rem;
+    }
+
+    .lang-switcher a {
+        padding: 0.35rem 0.5rem;
+        font-size: 0.8rem;
+    }
 }

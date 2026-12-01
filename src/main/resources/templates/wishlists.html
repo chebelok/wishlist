@@ -1,46 +1,48 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" th:lang="${#locale.language}">
 <head>
     <meta charset="UTF-8">
-    <title>My Wishlists - WishList</title>
+    <th:block th:replace="~{fragments :: pwaHead}"></th:block>
+    <title th:text="#{wishlists.pageTitle} + ' - ' + #{app.brand}">My Wishlists - WishList</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body>
+<body class="has-bottom-nav">
 <div th:replace="~{fragments :: navbar}"></div>
 
 <div class="container">
     <div th:replace="~{fragments :: alerts}"></div>
 
     <div class="card">
-        <h2>Create New Wishlist</h2>
+        <h2 th:text="#{wishlists.createHeading}">Create New Wishlist</h2>
         <form th:action="@{/wishlists}" method="post">
             <div class="form-group">
-                <label for="title">Title</label>
-                <input id="title" name="title" type="text" placeholder="e.g. Birthday 2026" required>
+                <label for="title" th:text="#{wishlists.titleLabel}">Title</label>
+                <input id="title" name="title" type="text" th:placeholder="#{wishlists.titlePlaceholder}" required>
             </div>
             <div class="form-group">
-                <label for="description">Description (optional)</label>
-                <textarea id="description" name="description" rows="2" placeholder="Any notes for friends..."></textarea>
+                <label for="description" th:text="#{wishlists.descriptionLabel}">Description (optional)</label>
+                <textarea id="description" name="description" rows="2" th:placeholder="#{wishlists.descriptionPlaceholder}"></textarea>
             </div>
-            <button type="submit" class="btn">Create Wishlist</button>
+            <button type="submit" class="btn" th:text="#{wishlists.createButton}">Create Wishlist</button>
         </form>
     </div>
 
-    <h2>My Wishlists</h2>
+    <h2 th:text="#{wishlists.myHeading}">My Wishlists</h2>
     <div th:if="${#lists.isEmpty(wishlists)}" class="card">
-        <p class="muted">You haven't created any wishlists yet.</p>
+        <p class="muted" th:text="#{wishlists.empty}">You haven't created any wishlists yet.</p>
     </div>
 
     <div class="grid" th:if="${!#lists.isEmpty(wishlists)}">
         <div class="card" th:each="w : ${wishlists}">
             <h3 th:text="${w.title}">Wishlist Title</h3>
-            <p class="muted" th:text="${w.description != null ? w.description : 'No description'}"></p>
-            <p class="muted" th:text="${#lists.size(w.items)} + ' item(s)'"></p>
+            <p class="muted" th:text="${w.description != null ? w.description : #messages.msg('wishlists.noDescription')}"></p>
+            <p class="muted" th:text="#{wishlists.itemCount(${#lists.size(w.items)})}"></p>
             <div class="actions">
-                <a class="btn btn-sm" th:href="@{'/wishlists/' + ${w.id}}">Open</a>
+                <a class="btn btn-sm" th:href="@{'/wishlists/' + ${w.id}}" th:text="#{wishlists.open}">Open</a>
                 <form th:action="@{'/wishlists/' + ${w.id} + '/delete'}" method="post" class="inline-form"
-                      onsubmit="return confirm('Delete this wishlist and all its items?');">
-                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                      th:attr="data-confirm=#{wishlists.confirmDelete}"
+                      onsubmit="return confirm(this.dataset.confirm);">
+                    <button type="submit" class="btn btn-danger btn-sm" th:text="#{wishlists.delete}">Delete</button>
                 </form>
             </div>
         </div>
