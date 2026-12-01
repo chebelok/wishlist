@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>My Wishlists - WishList</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="container">
+    <div th:replace="~{fragments :: alerts}"></div>
+
+    <div class="card">
+        <h2>Create New Wishlist</h2>
+        <form th:action="@{/wishlists}" method="post">
+            <div class="form-group">
+                <label for="title">Title</label>
+                <input id="title" name="title" type="text" placeholder="e.g. Birthday 2026" required>
+            </div>
+            <div class="form-group">
+                <label for="description">Description (optional)</label>
+                <textarea id="description" name="description" rows="2" placeholder="Any notes for friends..."></textarea>
+            </div>
+            <button type="submit" class="btn">Create Wishlist</button>
+        </form>
+    </div>
+
+    <h2>My Wishlists</h2>
+    <div th:if="${#lists.isEmpty(wishlists)}" class="card">
+        <p class="muted">You haven't created any wishlists yet.</p>
+    </div>
+
+    <div class="grid" th:if="${!#lists.isEmpty(wishlists)}">
+        <div class="card" th:each="w : ${wishlists}">
+            <h3 th:text="${w.title}">Wishlist Title</h3>
+            <p class="muted" th:text="${w.description != null ? w.description : 'No description'}"></p>
+            <p class="muted" th:text="${#lists.size(w.items)} + ' item(s)'"></p>
+            <div class="actions">
+                <a class="btn btn-sm" th:href="@{'/wishlists/' + ${w.id}}">Open</a>
+                <form th:action="@{'/wishlists/' + ${w.id} + '/delete'}" method="post" class="inline-form"
+                      onsubmit="return confirm('Delete this wishlist and all its items?');">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

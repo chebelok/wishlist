@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Friends - WishList</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="container">
+    <div th:replace="~{fragments :: alerts}"></div>
+
+    <div class="card">
+        <h2>Add a Friend</h2>
+        <form th:action="@{/friends/request}" method="post" style="display: flex; gap: 0.75rem;">
+            <input name="usernameOrEmail" type="text" placeholder="Enter friend's username or email" required>
+            <button type="submit" class="btn">Send Request</button>
+        </form>
+    </div>
+
+    <div class="card" th:if="${!#lists.isEmpty(incomingRequests)}">
+        <h2>Incoming Requests</h2>
+        <div class="item-row" th:each="req : ${incomingRequests}">
+            <div>
+                <strong th:text="${req.requesterUsername}">username</strong>
+                <span class="muted">wants to be your friend</span>
+            </div>
+            <div class="actions">
+                <form th:action="@{'/friends/' + ${req.id} + '/accept'}" method="post" class="inline-form">
+                    <button type="submit" class="btn btn-success btn-sm">Accept</button>
+                </form>
+                <form th:action="@{'/friends/' + ${req.id} + '/remove'}" method="post" class="inline-form">
+                    <button type="submit" class="btn btn-secondary btn-sm">Decline</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>My Friends</h2>
+        <div th:if="${#lists.isEmpty(friendships)}">
+            <p class="muted">You don't have any friends added yet. Send a request above to view their wishlists!</p>
+        </div>
+
+        <div class="item-row" th:each="f : ${friendships}">
+            <th:block th:with="friendName=${f.requesterUsername == currentUser ? f.addresseeUsername : f.requesterUsername}">
+                <div>
+                    <strong th:text="${friendName}">friend</strong>
+                </div>
+                <div class="actions">
+                    <a class="btn btn-sm" th:href="@{'/friends/' + ${friendName} + '/wishlists'}">View Wishlists</a>
+                    <form th:action="@{'/friends/' + ${f.id} + '/remove'}" method="post" class="inline-form"
+                          onsubmit="return confirm('Remove this friend?');">
+                        <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                    </form>
+                </div>
+            </th:block>
+        </div>
+    </div>
+
+    <div class="card" th:if="${!#lists.isEmpty(outgoingRequests)}">
+        <h2>Pending Sent Requests</h2>
+        <div class="item-row" th:each="req : ${outgoingRequests}">
+            <div>
+                <strong th:text="${req.addresseeUsername}">username</strong>
+                <span class="muted">Pending approval</span>
+            </div>
+            <div class="actions">
+                <form th:action="@{'/friends/' + ${req.id} + '/remove'}" method="post" class="inline-form">
+                    <button type="submit" class="btn btn-secondary btn-sm">Cancel</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

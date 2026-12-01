@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>My Reservations - WishList</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="container">
+    <div th:replace="~{fragments :: alerts}"></div>
+
+    <h1>My Booked Gifts</h1>
+    <p class="muted">Items you have reserved from your friends' wishlists.</p>
+
+    <div th:if="${#lists.isEmpty(reservations)}" class="card">
+        <p class="muted">You haven't booked any gifts yet. Visit <a th:href="@{/friends}">Friends</a> to browse their wishlists.</p>
+    </div>
+
+    <div class="card" th:if="${!#lists.isEmpty(reservations)}">
+        <div class="item-row" th:each="res : ${reservations}">
+            <div>
+                <strong th:text="${res.itemName}">Item</strong>
+                <div class="muted">
+                    For <strong th:text="${res.ownerUsername}">friend</strong> in
+                    <a th:href="@{'/wishlists/' + ${res.wishlistId}}" th:text="${res.wishlistTitle}">Wishlist</a>
+                </div>
+                <div th:if="${res.itemUrl}">
+                    <a th:href="${res.itemUrl}" target="_blank" rel="noopener noreferrer" th:text="${res.itemUrl}">Product link</a>
+                </div>
+            </div>
+            <div class="actions">
+                <form th:action="@{'/wishlists/' + ${res.wishlistId} + '/items/' + ${res.itemId} + '/unreserve'}"
+                      method="post" class="inline-form">
+                    <input type="hidden" name="redirectTo" value="reservations">
+                    <button type="submit" class="btn btn-secondary btn-sm">Cancel Booking</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

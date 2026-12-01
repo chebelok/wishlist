@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${wishlist.title} + ' - WishList'">Wishlist Detail</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="container">
+    <div th:replace="~{fragments :: alerts}"></div>
+
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem;">
+            <div>
+                <h1 th:text="${wishlist.title}">Wishlist</h1>
+                <p class="muted">
+                    Owner: <strong th:text="${wishlist.ownerUsername}">owner</strong>
+                </p>
+                <p th:if="${wishlist.description}" th:text="${wishlist.description}"></p>
+            </div>
+            <div class="actions">
+                <a th:if="${wishlist.ownedByMe}" class="btn btn-secondary btn-sm" th:href="@{/wishlists}">Back</a>
+                <a th:if="${!wishlist.ownedByMe}" class="btn btn-secondary btn-sm"
+                   th:href="@{'/friends/' + ${wishlist.ownerUsername} + '/wishlists'}">Back</a>
+            </div>
+        </div>
+
+        <details th:if="${wishlist.ownedByMe}" style="margin-top: 1rem;">
+            <summary>Edit wishlist details</summary>
+            <form th:action="@{'/wishlists/' + ${wishlist.id} + '/update'}" method="post" style="margin-top: 0.75rem;">
+                <div class="form-group">
+                    <label>Title</label>
+                    <input name="title" type="text" th:value="${wishlist.title}" required>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea name="description" rows="2" th:text="${wishlist.description}"></textarea>
+                </div>
+                <button type="submit" class="btn btn-sm">Save Changes</button>
+            </form>
+        </details>
+    </div>
+
+    <div class="card" th:if="${wishlist.ownedByMe}">
+        <h2>Add Item</h2>
+        <form th:action="@{'/wishlists/' + ${wishlist.id} + '/items'}" method="post">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Item Name</label>
+                    <input name="name" type="text" placeholder="e.g. Noise-cancelling headphones" required>
+                </div>
+                <div class="form-group">
+                    <label>Product URL (optional)</label>
+                    <input name="url" type="url" placeholder="https://...">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Description / Notes (optional)</label>
+                <textarea name="description" rows="2" placeholder="Color, size, notes..."></textarea>
+            </div>
+            <button type="submit" class="btn">Add Item</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Items</h2>
+        <p th:if="${wishlist.ownedByMe}" class="muted">
+            Reservations are hidden from you so gifts remain a surprise.
+        </p>
+
+        <div th:if="${#lists.isEmpty(wishlist.items)}">
+            <p class="muted">No items in this wishlist yet.</p>
+        </div>
+
+        <div class="item-row" th:each="item : ${wishlist.items}">
+            <div style="flex: 1;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                    <strong th:text="${item.name}">Item Name</strong>
+
+                    <th:block th:if="${!wishlist.ownedByMe}">
+                        <span th:if="${item.reservedByMe}" class="badge badge-mine">Booked by you</span>
+                        <span th:if="${item.reserved == true && !item.reservedByMe}" class="badge badge-reserved">Already booked</span>
+                        <span th:if="${item.reserved == false}" class="badge badge-available">Available</span>
+                    </th:block>
+                </div>
+
+                <p th:if="${item.description}" class="muted" style="margin: 0.25rem 0;" th:text="${item.description}"></p>
+                <p th:if="${item.url}" style="margin: 0.25rem 0;">
+                    <a th:href="${item.url}" target="_blank" rel="noopener noreferrer" th:text="${item.url}">Link</a>
+                </p>
+
+                <details th:if="${wishlist.ownedByMe}" style="margin-top: 0.5rem;">
+                    <summary>Edit item</summary>
+                    <form th:action="@{'/wishlists/' + ${wishlist.id} + '/items/' + ${item.id} + '/update'}"
+                          method="post" style="margin-top: 0.5rem;">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Name</label>
+                                <input name="name" type="text" th:value="${item.name}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>URL</label>
+                                <input name="url" type="url" th:value="${item.url}">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Description</label>
+                            <textarea name="description" rows="2" th:text="${item.description}"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-sm">Update Item</button>
+                    </form>
+                </details>
+            </div>
+
+            <div class="actions">
+                <form th:if="${wishlist.ownedByMe}"
+                      th:action="@{'/wishlists/' + ${wishlist.id} + '/items/' + ${item.id} + '/delete'}"
+                      method="post" class="inline-form"
+                      onsubmit="return confirm('Delete this item?');">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+
+                <form th:if="${!wishlist.ownedByMe && item.reserved == false}"
+                      th:action="@{'/wishlists/' + ${wishlist.id} + '/items/' + ${item.id} + '/reserve'}"
+                      method="post" class="inline-form">
+                    <button type="submit" class="btn btn-success btn-sm">Book Gift</button>
+                </form>
+
+                <form th:if="${!wishlist.ownedByMe && item.reservedByMe}"
+                      th:action="@{'/wishlists/' + ${wishlist.id} + '/items/' + ${item.id} + '/unreserve'}"
+                      method="post" class="inline-form">
+                    <button type="submit" class="btn btn-secondary btn-sm">Unbook</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
